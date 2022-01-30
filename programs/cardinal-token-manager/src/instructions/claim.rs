@@ -6,7 +6,7 @@ use {
 
 #[derive(Accounts)]
 pub struct ClaimCtx<'info> {
-    #[account(mut, constraint = token_manager.state == TokenManagerState::Issued as u8)]
+    #[account(mut, constraint = token_manager.state == TokenManagerState::Issued as u8 @ ErrorCode::InvalidTokenManagerState)]
     token_manager: Box<Account<'info, TokenManager>>,
     #[account(mut, constraint =
         token_manager_token_account.owner == token_manager.key()
@@ -17,17 +17,17 @@ pub struct ClaimCtx<'info> {
     #[account(mut, constraint = mint.key() == token_manager.mint @ ErrorCode::InvalidMint)]
     mint: Box<Account<'info, Mint>>,
 
-    // TODO claim_receipt
-
     // recipient
     #[account(mut)]
-    pub recipient: Signer<'info>,
+    recipient: Signer<'info>,
     #[account(mut, constraint =
         recipient_token_account.owner == recipient.key()
         && recipient_token_account.mint == token_manager.mint
         @ ErrorCode::InvalidIssuerTokenAccount
     )]
-    pub recipient_token_account: Box<Account<'info, TokenAccount>>,
+    recipient_token_account: Box<Account<'info, TokenAccount>>,
+
+    // TODO claim receipt
 
     token_program: Program<'info, Token>,
 }
