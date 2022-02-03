@@ -122,6 +122,11 @@ export type CardinalTimeInvalidator = {
       "code": 302,
       "name": "InvalidTokenManager",
       "msg": "Invalid token manager for this claim approver"
+    },
+    {
+      "code": 303,
+      "name": "InvalidExpiration",
+      "msg": "Expiration has not passed yet"
     }
   ]
 };
@@ -250,6 +255,11 @@ export const IDL: CardinalTimeInvalidator = {
       "code": 302,
       "name": "InvalidTokenManager",
       "msg": "Invalid token manager for this claim approver"
+    },
+    {
+      "code": 303,
+      "name": "InvalidExpiration",
+      "msg": "Expiration has not passed yet"
     }
   ]
 };
