@@ -58,7 +58,7 @@ describe("Rentals", () => {
     );
   });
 
-  it("Create rent", async () => {
+  it("Create rental", async () => {
     const provider = getProvider();
     const [transaction, tokenManagerId] = await rentals.createRental(
       provider.connection,
