@@ -10,7 +10,7 @@ import type { PublicKey } from "@solana/web3.js";
 import { Keypair, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { expect } from "chai";
 
-import { claimLinks, findAta, rentals } from "../src";
+import { findAta, rentals, useTransaction } from "../src";
 import { tokenManager, useInvalidator } from "../src/programs";
 import { TokenManagerState } from "../src/programs/tokenManager";
 import { createMint } from "./utils";
@@ -81,7 +81,7 @@ describe("Use without use invalidator", () => {
       [...transaction.instructions]
     );
     await expectTXTable(txEnvelope, "test", {
-      verbosity: "always",
+      verbosity: "error",
       formatLogs: true,
     }).to.be.fulfilled;
 
@@ -126,7 +126,7 @@ describe("Use without use invalidator", () => {
     );
 
     await expectTXTable(txEnvelope, "test", {
-      verbosity: "always",
+      verbosity: "error",
       formatLogs: true,
     }).to.be.fulfilled;
 
@@ -157,7 +157,7 @@ describe("Use without use invalidator", () => {
 
   it("Use", async () => {
     const provider = getProvider();
-    const transaction = await claimLinks.useTransaction(
+    const transaction = await useTransaction(
       provider.connection,
       new SignerWallet(recipient),
       rentalMint.publicKey,
@@ -174,7 +174,7 @@ describe("Use without use invalidator", () => {
     );
 
     await expectTXTable(txEnvelope, "test", {
-      verbosity: "always",
+      verbosity: "error",
       formatLogs: true,
     }).to.be.fulfilled;
 

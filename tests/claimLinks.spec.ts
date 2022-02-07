@@ -14,7 +14,7 @@ import {
 } from "@solana/web3.js";
 import { expect } from "chai";
 
-import { claimLinks, findAta } from "../src";
+import { claimLinks, findAta, useTransaction } from "../src";
 import { fromLink } from "../src/claimLinks";
 import { tokenManager, useInvalidator } from "../src/programs";
 import {
@@ -65,7 +65,7 @@ describe("Claim links", () => {
         rentalMint: rentalMint.publicKey,
         issuerTokenAccountId,
         usages: 4,
-        kind: TokenManagerKind.Unmanaged,
+        kind: TokenManagerKind.Managed,
       }
     );
 
@@ -78,7 +78,7 @@ describe("Claim links", () => {
       [...transaction.instructions]
     );
     await expectTXTable(txEnvelope, "test", {
-      verbosity: "always",
+      verbosity: "error",
       formatLogs: true,
     }).to.be.fulfilled;
 
@@ -127,7 +127,7 @@ describe("Claim links", () => {
       [otpKeypair]
     );
     await expectTXTable(txEnvelope, "test", {
-      verbosity: "always",
+      verbosity: "error",
       formatLogs: true,
     }).to.be.fulfilled;
 
@@ -150,11 +150,12 @@ describe("Claim links", () => {
       await findAta(rentalMint.publicKey, recipient.publicKey)
     );
     expect(checkRecipientTokenAccount.amount.toNumber()).to.eq(1);
+    expect(checkRecipientTokenAccount.isFrozen).to.eq(true);
   });
 
   it("Get use tx", async () => {
     const provider = getProvider();
-    const transaction = await claimLinks.useTransaction(
+    const transaction = await useTransaction(
       provider.connection,
       new SignerWallet(recipient),
       rentalMint.publicKey,
@@ -188,44 +189,9 @@ describe("Claim links", () => {
     expect(useInvalidatorData.parsed.usages.toNumber()).to.eq(1);
   });
 
-  // it("Execute use again fail", async () => {
-  //   const provider = getProvider();
-  //   const buffer = Buffer.from(serializedUsage, "base64");
-  //   const transaction = Transaction.from(buffer);
-
-  //   try {
-  //     const txEnvelope = new TransactionEnvelope(
-  //       SolanaProvider.init({
-  //         connection: provider.connection,
-  //         wallet: new SignerWallet(recipient),
-  //         opts: provider.opts,
-  //       }),
-  //       [...transaction.instructions]
-  //     );
-  //     await expectTXTable(txEnvelope, "test", {
-  //       verbosity: "always",
-  //       formatLogs: true,
-  //     });
-  //     assert.fail("passed");
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-
-  //   const [tokenManagerId] = await tokenManager.pda.findTokenManagerAddress(
-  //     rentalMint.publicKey
-  //   );
-  //   const [useInvalidatorId] =
-  //     await useInvalidator.pda.findUseInvalidatorAddress(tokenManagerId);
-  //   const useInvalidatorData = await useInvalidator.accounts.getUseInvalidator(
-  //     provider.connection,
-  //     useInvalidatorId
-  //   );
-  //   expect(useInvalidatorData.parsed.usages.toNumber()).to.eq(1);
-  // });
-
   it("Get new use tx", async () => {
     const provider = getProvider();
-    const transaction = await claimLinks.useTransaction(
+    const transaction = await useTransaction(
       provider.connection,
       new SignerWallet(recipient),
       rentalMint.publicKey,
@@ -243,7 +209,6 @@ describe("Claim links", () => {
     const provider = getProvider();
     const buffer = Buffer.from(serializedUsage, "base64");
     const transaction = Transaction.from(buffer);
-    console.log(transaction);
     await sendAndConfirmRawTransaction(
       provider.connection,
       transaction.serialize()
