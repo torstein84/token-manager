@@ -245,7 +245,7 @@ describe("Claim links master editions", () => {
       await findAta(rentalMint.publicKey, recipient.publicKey)
     );
     expect(checkRecipientTokenAccount.amount.toNumber()).to.eq(1);
-    expect(checkRecipientTokenAccount.isFrozen).to.eq(false);
+    expect(checkRecipientTokenAccount.isFrozen).to.eq(true);
   });
 
   it("Get use tx", async () => {
