@@ -126,7 +126,7 @@ describe("Time invalidation on claim", () => {
     );
 
     await expectTXTable(txEnvelope, "claim", {
-      verbosity: "always",
+      verbosity: "error",
       formatLogs: true,
     }).to.be.fulfilled;
 
