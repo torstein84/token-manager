@@ -15,7 +15,8 @@ import {
 } from "@saberhq/solana-contrib";
 import type { Token } from "@solana/spl-token";
 import * as splToken from "@solana/spl-token";
-import { Keypair, LAMPORTS_PER_SOL } from "@solana/web3.js";
+import type { AccountMeta } from "@solana/web3.js";
+import { Keypair, LAMPORTS_PER_SOL, Transaction } from "@solana/web3.js";
 import { BN } from "bn.js";
 import { expect } from "chai";
 
@@ -198,19 +199,76 @@ describe("Handle payment with royalties", () => {
       paymentManagerName
     );
 
-    const [
-      paymentTokenAccountId,
-      feeCollectorTokenAccount,
-      paymentRemainingAccounts,
-    ] = await withRemainingAccountsForPayment(
-      transaction,
+    const [paymentTokenAccountId, feeCollectorTokenAccount, _accounts] =
+      await withRemainingAccountsForPayment(
+        transaction,
+        provider.connection,
+        provider.wallet,
+        rentalMint.publicKey,
+        paymentMint.publicKey,
+        provider.wallet.publicKey,
+        paymentManagerId
+      );
+    const royaltiesRemainingAccounts: AccountMeta[] = [];
+
+    ///
+    const creator1MintTokenAccount = await withFindOrInitAssociatedTokenAccount(
+      new Transaction(),
       provider.connection,
-      provider.wallet,
-      rentalMint.publicKey,
       paymentMint.publicKey,
+      creator1.publicKey,
       provider.wallet.publicKey,
-      paymentManagerId
+      true
     );
+    royaltiesRemainingAccounts.push({
+      pubkey: creator1.publicKey,
+      isSigner: false,
+      isWritable: true,
+    });
+    royaltiesRemainingAccounts.push({
+      pubkey: creator1MintTokenAccount,
+      isSigner: false,
+      isWritable: true,
+    });
+
+    const creator2MintTokenAccount = await withFindOrInitAssociatedTokenAccount(
+      new Transaction(),
+      provider.connection,
+      paymentMint.publicKey,
+      creator2.publicKey,
+      provider.wallet.publicKey,
+      true
+    );
+    royaltiesRemainingAccounts.push({
+      pubkey: creator2.publicKey,
+      isSigner: false,
+      isWritable: true,
+    });
+    royaltiesRemainingAccounts.push({
+      pubkey: creator2MintTokenAccount,
+      isSigner: false,
+      isWritable: true,
+    });
+
+    const creator3MintTokenAccount = await withFindOrInitAssociatedTokenAccount(
+      new Transaction(),
+      provider.connection,
+      paymentMint.publicKey,
+      creator3.publicKey,
+      provider.wallet.publicKey,
+      true
+    );
+    royaltiesRemainingAccounts.push({
+      pubkey: creator3.publicKey,
+      isSigner: false,
+      isWritable: true,
+    });
+    royaltiesRemainingAccounts.push({
+      pubkey: creator3MintTokenAccount,
+      isSigner: false,
+      isWritable: true,
+    });
+    ///
 
     const payerTokenAccountId = await withFindOrInitAssociatedTokenAccount(
       transaction,
@@ -274,7 +332,7 @@ describe("Handle payment with royalties", () => {
           paymentMint: paymentMint.publicKey,
           mint: rentalMint.publicKey,
           mintMetadata: metadataId,
-          royaltiesRemainingAccounts: paymentRemainingAccounts,
+          royaltiesRemainingAccounts: royaltiesRemainingAccounts,
         }
       )
     );
