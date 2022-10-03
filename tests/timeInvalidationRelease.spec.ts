@@ -137,6 +137,7 @@ describe("Time invalidation release", () => {
       await findAta(rentalMint.publicKey, recipient.publicKey)
     );
     expect(checkRecipientTokenAccount.amount.toNumber()).to.eq(1);
+    expect(checkRecipientTokenAccount.isFrozen).to.eq(true);
   });
 
   it("Invalidate", async () => {
