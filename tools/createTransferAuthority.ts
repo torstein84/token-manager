@@ -47,5 +47,5 @@ const main = async (transferAuthorityName: string, cluster = "devnet") => {
   }
 };
 
-const transferAuthorityName = "global";
+const transferAuthorityName = "cardinal";
 main(transferAuthorityName).catch((e) => console.log(e));
